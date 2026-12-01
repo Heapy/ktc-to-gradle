@@ -93,8 +93,11 @@ it, and refuses to write it when they differ.
 
 ## Running verification scripts
 
-The `.main.kts` scripts require JDK 25 and Kotlin 2.4.21+ (`kotlinr` on `PATH`).
-Run them with `kotlinr scripts/<name>.main.kts` from the repository root (the HTTP fixture server lives in `tools/`).
+The installer fixture server requires JDK 25 and Kotlin 2.4.21+ (`kotlinr` on `PATH`).
+From the repository root, run `kotlinr tools/http-server.main.kts ROOT READY_FILE STOP_FILE`.
+Use an existing fixture directory for `ROOT` and two unused file paths. The server writes its
+local URL to `READY_FILE`. Create `STOP_FILE` to shut it down.
+
 The Kotlin Toolchain `./kotlin` command is a separate executable. CI installs the script runner
 through [Heapy/setup-main-kts](https://github.com/Heapy/setup-main-kts), pinned to v1.0.1's
 commit SHA. The action caches the compiler, Maven dependencies, and compiled scripts between
