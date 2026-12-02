@@ -2,7 +2,7 @@ package io.heapy.ktctogradle.interpret
 
 import io.heapy.ktctogradle.load.ToolchainModel
 
-/** Defaults from Kotlin Toolchain v0.13.0 (DefaultVersions.kt and the frontend schema). */
+/** Defaults from Kotlin Toolchain v0.14.1 (DefaultVersions.kt and the frontend schema). */
 internal object Defaults {
     const val JVM_JDK = "25"
     const val ANDROID_RELEASE = "17"

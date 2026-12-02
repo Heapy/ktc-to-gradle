@@ -1,6 +1,6 @@
 # ktc-to-gradle
 
-`ktc-to-gradle` converts a [Kotlin Toolchain](https://kotlin-toolchain.org/) 0.13 project into a Gradle Kotlin DSL build in place. It finds `project.yaml` or `module.yaml`, resolves modules and templates, and generates a build pinned to Gradle 9.8.0.
+`ktc-to-gradle` converts a [Kotlin Toolchain](https://kotlin-toolchain.org/) 0.14 project into a Gradle Kotlin DSL build in place. It finds `project.yaml` or `module.yaml`, resolves modules and templates, and generates a build pinned to Gradle 9.9.3.
 
 ## Intent
 
@@ -10,7 +10,7 @@ The goal is not to move projects away from Kotlin Toolchain. The Gradle converte
 
 For AI-assisted work with `module.yaml`, `project.yaml`, templates, dependencies, platforms, and the `kotlin` CLI, see the version-aware [Kotlin Toolchain skill in Heapy/kortex](https://github.com/Heapy/kortex/blob/main/plugins/kortex/skills/kotlin-toolchain/SKILL.md). The `kortex` plugin packages this skill for Codex, Claude Code, and Junie.
 
-The converter and its integration-test harness are built by Kotlin Toolchain. Gradle is invoked only as the system under test: each fixture is converted and then built with the generated Gradle 9.8.0 wrapper.
+The converter and its integration-test harness are built by Kotlin Toolchain. Gradle is invoked only as the system under test: each fixture is converted and then built with the generated Gradle 9.9.3 wrapper.
 
 ## Getting Started
 
@@ -58,18 +58,18 @@ Maintainers: `tools/update-gradle-wrapper.sh` is the only thing that rewrites th
 
 Toolchain build plugins and Maven plugins have no automatic Gradle equivalent. The converter does not stop for them: it writes the rest of the build, reports each dropped section and each left-out module as an `error:` line, and exits 1 so a partial conversion is never reported as a success. It still stops with an explanation for `ios/app` and for built-in technologies whose Gradle behavior cannot yet be reproduced safely. An Android target nested in a `kmp/lib` is converted, as an `androidLibrary { }` target. Original YAML and source files are never removed.
 
-For Toolchain 0.13, use `layout: default` (or omit the key); the obsolete `layout: amper` is rejected with a migration hint. Android applications must declare `settings.android.namespace`. Android library namespaces follow Toolchain’s publication coordinates or its module-name hash fallback. New features such as SwiftPM dependencies, `settings.kotlin.explicitApi`, and Android ABI filters still produce diagnostics when they cannot be converted. See the [Toolchain 0.13 release notes](https://github.com/JetBrains/kotlin-toolchain/releases/tag/v0.13.0).
+For Toolchain 0.14, use `layout: default` (or omit the key); the obsolete `layout: amper` is rejected with a migration hint. Android applications must declare `settings.android.applicationId`. The namespace defaults to that ID and can be set explicitly. Android library namespaces follow Toolchain’s publication coordinates or its module-name hash fallback. New features such as SwiftPM dependencies, `settings.kotlin.explicitApi`, and Android ABI filters still produce diagnostics when they cannot be converted. See the [Toolchain 0.14 release notes](https://github.com/JetBrains/kotlin-toolchain/releases/tag/v0.14.0).
 
 ## Build and test
 
-The code uses the `io.heapy.ktctogradle` package and [kotaml](https://github.com/Heapy/kotaml) for YAML 1.2 parsing. The checked-in Kotlin Toolchain 0.13.0 wrapper provisions everything needed by the application build:
+The code uses the `io.heapy.ktctogradle` package and [kotaml](https://github.com/Heapy/kotaml) for YAML 1.2 parsing. The checked-in Kotlin Toolchain 0.14.1 wrapper provisions everything needed by the application build:
 
 ```shell
 ./kotlin test -m core -p jvm
 ./kotlin build -m macos -p macosArm64 -v release  # choose the host module/platform
 ```
 
-The project pins Kotlin 2.4.20, matching Toolchain 0.13.0. Generated builds use the same compiler by default and Ktor 3.6.0 when Ktor is enabled without an explicit version. Explicit module versions are preserved, subject to Gradle’s single plugin version per build.
+The project pins Kotlin 2.4.20, matching Toolchain 0.14.1. Generated builds use the same compiler by default and Ktor 3.6.0 when Ktor is enabled without an explicit version. Explicit module versions are preserved, subject to Gradle’s single plugin version per build.
 
 The `core` suite includes whole-output golden snapshots under `core/testResources@jvm/golden`. `AGENTS.md` describes the four pipeline stages, where to place coverage, and how the baselines are regenerated.
 
@@ -79,7 +79,7 @@ Run the Kotlin Toolchain integration-test module separately:
 ./kotlin test -m integration-tests -p jvm
 ```
 
-The suite copies twelve Toolchain fixtures. Each one is first built and tested by the Kotlin Toolchain itself, then converted, then built with the generated Gradle 9.8.0 wrapper; every JVM and Android test the Toolchain ran has to run again under Gradle. A fixture the Toolchain refuses is not evidence about the converter, so that step fails the case. The three Android fixtures are skipped when no Android SDK is available. GitHub Actions also smoke-tests `run.sh` and `install.sh` on Linux/macOS and `install.ps1` on Windows, including checksum-failure paths. Native archives with SHA-256 checksum files are published for `v*` tags.
+The suite copies twelve Toolchain fixtures. Each one is first built and tested by the Kotlin Toolchain itself, then converted, then built with the generated Gradle 9.9.3 wrapper; every JVM and Android test the Toolchain ran has to run again under Gradle. A fixture the Toolchain refuses is not evidence about the converter, so that step fails the case. The three Android fixtures are skipped when no Android SDK is available. GitHub Actions also smoke-tests `run.sh` and `install.sh` on Linux/macOS and `install.ps1` on Windows, including checksum-failure paths. Native archives with SHA-256 checksum files are published for `v*` tags.
 
 ## Licence
 

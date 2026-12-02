@@ -1,8 +1,10 @@
 product: android/app
 
+dependencies:
+  - $kotlin.serialization.json
+
 settings:
   android:
-    namespace: example.android
     applicationId: example.android
     compileSdk: 36
     minSdk: 24
@@ -11,4 +13,4 @@ settings:
     release: 17
   kotlin:
     version: 2.4.20
-    serialization: json
+    serialization: enabled

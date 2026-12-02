@@ -26,9 +26,11 @@ internal object AndroidInterpreter {
         val serialization = Serialization.of(model)
         val android = model.settings.android
         val release = model.settings.jvm?.release ?: Defaults.ANDROID_RELEASE
-        val namespace = android?.namespace?.takeIf(String::isNotBlank) ?: throw ConversionException(
-            "${module.displayName}: settings.android.namespace is required for android/app",
+        val applicationId = android?.applicationId?.takeIf(String::isNotBlank) ?: throw ConversionException(
+            "${module.displayName}: settings.android.applicationId is required for android/app",
         )
+        val namespace = android.namespace ?: applicationId
+        if (namespace.isBlank()) throw ConversionException("${module.displayName}: settings.android.namespace must not be blank")
         val compileSdk = android.compileSdk ?: Defaults.ANDROID_COMPILE_SDK
         val dependencies = Dependencies.of(index, module, test = false, qualifiers = QUALIFIERS) +
             JvmInterpreter.implied(model, serialization)
@@ -41,8 +43,7 @@ internal object AndroidInterpreter {
         val qualified = QualifiedSettings.singlePlatform(module, "android", diagnostics)
         return AndroidBuild(
             namespace = namespace,
-            // Kotlin Toolchain defaults an omitted application id to the namespace.
-            applicationId = android.applicationId ?: namespace,
+            applicationId = applicationId,
             compileSdk = compileSdk,
             minSdk = android.minSdk ?: Defaults.ANDROID_MIN_SDK,
             // Kotlin Toolchain defaults the target SDK to the compile SDK.
@@ -78,7 +79,7 @@ internal object AndroidInterpreter {
         )
     }
 
-    /** Mirrors AndroidSettings.effectiveNamespace in Kotlin Toolchain 0.13.0. */
+    /** Mirrors AndroidSettings.effectiveNamespace in Kotlin Toolchain 0.14.1. */
     fun derivedNamespace(module: ToolchainModule): String {
         val publishing = module.model.settings.publishing
         if (publishing?.group != null) {

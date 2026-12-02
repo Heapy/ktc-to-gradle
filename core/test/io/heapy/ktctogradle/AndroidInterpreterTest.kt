@@ -27,7 +27,7 @@ import kotlin.test.assertTrue
 
 class AndroidInterpreterTest {
     @Test
-    fun anApplicationWithOnlyANamespaceGetsTheToolchainDefaults() {
+    fun anApplicationWithOnlyAnApplicationIdGetsTheToolchainDefaults() {
         assertEquals(
             AndroidBuild(
                 namespace = "example.app",
@@ -44,14 +44,14 @@ class AndroidInterpreterTest {
                 testFramework = TestFramework.JUNIT_5,
                 testSettings = JvmTestSettings(),
             ),
-            interpret(module("app", "product: android/app\nsettings:\n  android:\n    namespace: example.app\n")),
+            interpret(module("app", "product: android/app\nsettings:\n  android:\n    applicationId: example.app\n")),
         )
     }
 
     @Test
     fun onlyJunitNoneNamesThePlatformLauncher() {
         fun testDependenciesOf(junit: String) =
-            interpret(module("app", "product: android/app\nsettings:\n  android:\n    namespace: example.app\n  junit: $junit\n")).testDependencies
+            interpret(module("app", "product: android/app\nsettings:\n  android:\n    applicationId: example.app\n  junit: $junit\n")).testDependencies
 
         assertEquals(emptyList(), testDependenciesOf("junit-5"))
         assertEquals(emptyList(), testDependenciesOf("junit-4"))
@@ -115,7 +115,7 @@ class AndroidInterpreterTest {
             product: android/app
             settings:
               android:
-                namespace: example.app
+                applicationId: example.app
                 compileSdk:
                   apiLevel: 36
             """.trimIndent(),
@@ -129,27 +129,26 @@ class AndroidInterpreterTest {
     fun theTargetSdkFollowsTheCompileSdkTheModuleAskedFor() {
         val app = module(
             "app",
-            "product: android/app\nsettings:\n  android:\n    namespace: example.app\n    compileSdk: 35\n",
+            "product: android/app\nsettings:\n  android:\n    applicationId: example.app\n    compileSdk: 35\n",
         )
 
         assertEquals("35", interpret(app).targetSdk)
-        assertEquals("37", interpret(module("app", "product: android/app\nsettings:\n  android:\n    namespace: example.app\n")).targetSdk)
+        assertEquals("37", interpret(module("app", "product: android/app\nsettings:\n  android:\n    applicationId: example.app\n")).targetSdk)
     }
 
     @Test
-    fun theApplicationIdFallsBackToTheNamespace() {
-        val app = module(
-            "app",
-            "product: android/app\nsettings:\n  android:\n    namespace: example.android\n",
+    fun anExplicitBlankNamespaceIsInvalid() {
+        val app = module("app", "product: android/app\nsettings:\n  android:\n    applicationId: example.app\n    namespace: '  '\n")
+        assertEquals(
+            "app: settings.android.namespace must not be blank",
+            assertFailsWith<ConversionException> { interpret(app) }.message,
         )
-
-        assertEquals("example.android", interpret(app).applicationId)
     }
 
     @Test
     fun aPinnedKotlinVersionIsReportedAsIneffective() {
         val diagnostics = DiagnosticCollector()
-        val app = module("app", "product: android/app\nsettings:\n  android:\n    namespace: example.app\n  kotlin:\n    version: 2.4.10\n")
+        val app = module("app", "product: android/app\nsettings:\n  android:\n    applicationId: example.app\n  kotlin:\n    version: 2.4.10\n")
         AndroidInterpreter.interpret(ModuleIndex.of(listOf(app)), app, diagnostics)
 
         assertEquals(
@@ -167,7 +166,7 @@ class AndroidInterpreterTest {
 
     @Test
     fun anAndroidApplicationNeverAppliesTheKotlinPlugin() {
-        val app = module("app", "product: android/app\nsettings:\n  android:\n    namespace: example.app\n  kotlin:\n    version: 2.4.10\n")
+        val app = module("app", "product: android/app\nsettings:\n  android:\n    applicationId: example.app\n  kotlin:\n    version: 2.4.10\n")
         val plugins = PluginResolution.pluginsOf(app.model)
 
         assertEquals(listOf(GradlePlugin.Android.APPLICATION), plugins)
@@ -178,7 +177,7 @@ class AndroidInterpreterTest {
     fun serializationContributesItsPluginAndItsRuntime() {
         val app = module(
             "app",
-            "product: android/app\nsettings:\n  android:\n    namespace: example.app\n  kotlin:\n    serialization: json\n",
+            "product: android/app\nsettings:\n  android:\n    applicationId: example.app\n  kotlin:\n    serialization: json\n",
         )
 
         assertEquals(
@@ -202,7 +201,7 @@ class AndroidInterpreterTest {
             product: android/app
             settings:
               android:
-                namespace: example.app
+                applicationId: example.app
             dependencies:
               - org.example:common:1.0
             dependencies@android:
@@ -228,7 +227,7 @@ class AndroidInterpreterTest {
 
     @Test
     fun aMalformedSettingsSectionRaisesItsDeferredMessage() {
-        val app = module("app", "product: android/app\nsettings:\n  android:\n    namespace: example.app\n  kotlin:\n    optIns: nope\n")
+        val app = module("app", "product: android/app\nsettings:\n  android:\n    applicationId: example.app\n  kotlin:\n    optIns: nope\n")
 
         assertTrue("settings" in app.model.errors)
         assertEquals(
@@ -294,10 +293,10 @@ class AndroidInterpreterTest {
     }
 
     @Test
-    fun anApplicationRequiresANamespaceEvenWithAnApplicationId() {
-        for (settings in listOf("", "settings:\n  android:\n    applicationId: example.app\n", "settings:\n  android:\n    namespace: '  '\n")) {
+    fun anApplicationRequiresANonblankApplicationIdEvenWithANamespace() {
+        for (settings in listOf("", "settings:\n  android:\n    namespace: example.app\n", "settings:\n  android:\n    applicationId: '  '\n")) {
             assertEquals(
-                "app: settings.android.namespace is required for android/app",
+                "app: settings.android.applicationId is required for android/app",
                 assertFailsWith<ConversionException> {
                     interpret(module("app", "product: android/app\n$settings"))
                 }.message,
@@ -357,7 +356,7 @@ class AndroidInterpreterTest {
             product: android/app
             settings:
               android:
-                namespace: example.app
+                applicationId: example.app
                 compileSdk: android-36
             """.trimIndent(),
         )
@@ -370,7 +369,7 @@ class AndroidInterpreterTest {
 
     @Test
     fun aMalformedJvmTestArgumentListFailsAnAndroidModule() {
-        val app = module("app", "product: android/app\nsettings:\n  android:\n    namespace: example.app\n  jvm:\n    test:\n      freeJvmArgs: nope\n")
+        val app = module("app", "product: android/app\nsettings:\n  android:\n    applicationId: example.app\n  jvm:\n    test:\n      freeJvmArgs: nope\n")
 
         assertEquals(
             "Expected a list at settings.jvm.test.freeJvmArgs",
@@ -386,7 +385,7 @@ class AndroidInterpreterTest {
             product: android/app
             settings:
               android:
-                namespace: example.app
+                applicationId: example.app
               jvm:
                 test:
                   freeJvmArgs: [-Xmx512m]
@@ -422,7 +421,7 @@ class AndroidInterpreterTest {
                 product: android/app
                 settings:
                   android:
-                    namespace: example.app
+                    applicationId: example.app
                   jvm:
                     test:
                       systemProperties:
