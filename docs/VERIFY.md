@@ -48,10 +48,10 @@ rm -rf "$SCRATCH"
 Run these five steps for each project. Stop at the first step that disagrees with the expected
 result in that project's case below, and record the exact output.
 
-1. **Record the Toolchain version the project pins.** The converter targets 0.13. A project pinning
-   0.12.x or earlier may use syntax the converter does not model; confirm a version mismatch
+1. **Record the Toolchain version the project pins.** The converter targets 0.14. A project pinning
+   0.13.x or earlier may use syntax the converter does not model; confirm a version mismatch
    before filing a defect. In a scratch checkout, migrate `layout: amper` to `layout: default`
-   and add explicit Android application namespaces before testing against 0.13.
+   and set each Android application’s `applicationId` to its existing ID before testing against 0.14.
 
    ```shell
    grep -m1 '^kotlin_cli_version=' "$SCRATCH/<repo>/kotlin"
@@ -184,7 +184,7 @@ Toolchain 0.11.0. *Needs Android SDK.*
 ./kotlin run -m macos -- --dry-run "$SCRATCH/kotmark"
 ```
 
-For Toolchain 0.13 input, an omitted Android library namespace follows `publishing.group`
+For Toolchain 0.14 input, an omitted Android library namespace follows `publishing.group`
 and the effective artifact ID (hyphens become underscores and a leading digit gets an underscore).
 Without a publishing group it is `org.jetbrains.ktc.mangled.p<absolute module-name hash>`, matching
 the Toolchain implementation. No missing-namespace warning is expected.

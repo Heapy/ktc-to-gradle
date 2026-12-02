@@ -8,6 +8,9 @@ apply:
 aliases:
   - desktop: [jvm, linuxX64]
 
+dependencies:
+  - $kotlin.serialization.json
+
 settings:
   kotlin:
-    serialization: json
+    serialization: enabled
