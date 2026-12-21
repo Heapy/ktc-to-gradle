@@ -8,7 +8,7 @@ import okio.ByteString.Companion.decodeBase64
  *
  * GENERATED FILE — rewritten by `tools/update-gradle-wrapper.sh`. Do not edit it by hand.
  *
- * These are the files `gradle wrapper --gradle-version 9.9.3` produced, with one ownership
+ * These are the files `gradle wrapper --gradle-version 9.9.4` produced, with one ownership
  * marker comment added to each script so `write/FileWriter` recognises them as ours. Gradle owns
  * the logic: reading `gradle-wrapper.properties`, downloading, verifying and unpacking the
  * distribution are all its job, and none of it is reimplemented here.
